@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<meta name="theme-color" content="#12141a" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>PATROL ZERO</title>
+<style>
+  :root{
+    --sand:#c8bda6; --sand-dim:#8d8574; --orange:#ff7a1a; --orange-soft:#ffa04a;
+    --teal:#19d3c5; --teal-dim:#0f8f88; --ink:#0d1014; --panel:rgba(10,13,18,.72);
+    --line:rgba(255,255,255,.14);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b0e12;color:#e8e4dc;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;user-select:none;-webkit-user-select:none}
+  #app{position:fixed;inset:0;overflow:hidden}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  .hidden{display:none!important}
+  [dir="rtl"]{direction:rtl}
+
+  /* ---------- start / menus ---------- */
+  #menu{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    padding:24px;z-index:40;text-align:center;
+    background:radial-gradient(120% 80% at 50% 0%,rgba(30,40,54,.55) 0%,rgba(8,11,16,.9) 66%),rgba(8,11,16,.72)}
+  #menu:before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);opacity:.5}
+  .brand{font-size:clamp(30px,9vw,54px);letter-spacing:.16em;font-weight:700;color:var(--sand);line-height:1;
+    text-shadow:0 0 26px rgba(255,122,26,.28)}
+  .brand span{color:var(--orange)}
+  .brand-sub{margin-top:10px;font-size:11px;letter-spacing:.34em;color:var(--teal);text-transform:uppercase}
+  .unit{margin-top:6px;font-size:10px;letter-spacing:.22em;color:var(--sand-dim);text-transform:uppercase}
+  .menu-card{margin-top:26px;width:min(420px,92vw);border:1px solid var(--line);background:var(--panel);
+    backdrop-filter:blur(6px);padding:16px;border-radius:14px}
+  .mission-tag{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.18em;color:var(--sand-dim);
+    text-transform:uppercase;margin-bottom:10px}
+  .mission-tag b{color:var(--orange-soft);font-weight:600}
+  .mission-name{font-size:15px;letter-spacing:.1em;color:#f2eee6;text-transform:uppercase}
+  .mission-goal{margin-top:6px;font-size:11.5px;line-height:1.5;color:#a9a296}
+  .btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#e8e4dc;
+    font:inherit;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;padding:13px 18px;border-radius:10px;
+    width:100%;margin-top:10px;transition:background .15s,border-color .15s,transform .08s}
+  .btn:active{transform:scale(.985);background:rgba(255,255,255,.1)}
+  .btn.primary{background:linear-gradient(180deg,var(--orange),#d95f0d);border-color:#ff9a4d;color:#1a0e04;font-weight:700;
+    box-shadow:0 8px 26px rgba(255,122,26,.28)}
+  .btn.teal{border-color:rgba(25,211,197,.5);color:var(--teal)}
+  .row{display:flex;gap:10px}
+  .row .btn{margin-top:10px}
+  .langbar{display:flex;gap:6px;margin-top:14px;justify-content:center}
+  .langbar button{font:inherit;font-size:11px;letter-spacing:.16em;padding:7px 14px;border-radius:999px;
+    border:1px solid var(--line);background:transparent;color:var(--sand-dim)}
+  .langbar button.on{background:rgba(25,211,197,.14);border-color:var(--teal);color:var(--teal)}
+  .hintline{margin-top:14px;font-size:10px;letter-spacing:.12em;color:#6f6a61;line-height:1.6}
+
+  /* ---------- settings ---------- */
+  #settings{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:center;
+    align-items:center;padding:20px;background:rgba(6,8,11,.94)}
+  .sheet{width:min(440px,94vw);max-height:88vh;overflow:auto;border:1px solid var(--line);border-radius:14px;
+    background:var(--panel);padding:16px}
+  .sheet h2{margin:0 0 14px;font-size:12px;letter-spacing:.24em;color:var(--teal);text-transform:uppercase;font-weight:600}
+  .field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
+  .field:first-of-type{border-top:0}
+  .field label{font-size:11.5px;letter-spacing:.1em;color:#c9c3b7;text-transform:uppercase}
+  .seg{display:flex;gap:5px}
+  .seg button{font:inherit;font-size:10.5px;letter-spacing:.1em;padding:6px 10px;border-radius:7px;
+    border:1px solid var(--line);background:transparent;color:#8f887c}
+  .seg button.on{background:rgba(255,122,26,.16);border-color:var(--orange);color:var(--orange-soft)}
+  input[type=range]{width:120px;accent-color:var(--orange)}
+  .fine{font-size:9.5px;color:#6f6a61;letter-spacing:.08em;margin-top:10px;line-height:1.6}
+
+  /* ---------- HUD ---------- */
+  #hud{position:absolute;inset:0;z-index:20;pointer-events:none;
+    padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left))}
+  .hud-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .vitals{min-width:150px}
+  .unitline{display:flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.2em;color:#b6afa2;text-transform:uppercase}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+  .bar{position:relative;height:7px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}
+  .bar i{position:absolute;inset:0;width:100%;transform-origin:left center;transition:transform .18s linear}
+  .bar.armor i{background:linear-gradient(90deg,#ff7a1a,#ffb066)}
+  .bar.shield i{background:linear-gradient(90deg,#0f8f88,#19d3c5)}
+  .bar.slim{height:4px}
+  .barlabel{display:flex;justify-content:space-between;font-size:8.5px;letter-spacing:.16em;color:#7d776d;margin-top:4px}
+  .objective{max-width:58vw;text-align:right;font-size:10px;letter-spacing:.06em;color:#ddd7cb;line-height:1.4;
+    padding-right:2px;margin-top:34px}
+  .objective .obj-kicker{font-size:8.5px;letter-spacing:.24em;color:var(--orange-soft);text-transform:uppercase}
+  .objective .obj-text{margin-top:3px}
+  .objective .obj-count{color:var(--teal)}
+  #toast{position:absolute;left:50%;top:19%;transform:translateX(-50%);width:max-content;max-width:82vw;text-align:center;
+    font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#f2eee6;opacity:0;transition:opacity .35s;
+    text-shadow:0 2px 14px rgba(0,0,0,.9)}
+  #toast.show{opacity:1}
+  #toast small{display:block;margin-top:5px;font-size:9.5px;letter-spacing:.16em;color:var(--teal)}
+  .reticle{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;opacity:.5}
+  .reticle:before,.reticle:after{content:"";position:absolute;background:var(--teal)}
+  .reticle:before{left:50%;top:0;width:1px;height:8px;transform:translateX(-.5px)}
+  .reticle:after{left:0;top:50%;height:1px;width:8px;transform:translateY(-.5px)}
+  .reticle b{position:absolute;right:0;bottom:0;width:8px;height:8px;border-right:1px solid var(--teal);border-bottom:1px solid var(--teal)}
+  .reticle.locked{opacity:.95}
+  .reticle.locked:before,.reticle.locked:after{background:var(--orange)}
+  .reticle.locked b{border-color:var(--orange)}
+  .ammo{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(196px + env(safe-area-inset-bottom));
+    text-align:right;font-size:11px;letter-spacing:.12em;color:#cfc8bb}
+  .ammo b{color:var(--orange-soft);font-size:15px}
+  .ammo .heat{width:76px;height:3px;background:rgba(255,255,255,.12);margin:5px 0 0 auto;border-radius:2px;overflow:hidden}
+  .ammo .heat i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#19d3c5,#ff7a1a)}
+  .ammo .heat.over i{background:#ff3b30}
+  #fps{position:absolute;left:12px;bottom:6px;font-size:9px;color:#5d5850;letter-spacing:.1em}
+  .dmg{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px rgba(255,60,40,0);transition:box-shadow .25s}
+  .dmg.hit{box-shadow:inset 0 0 120px rgba(255,60,40,.45)}
+
+  /* ---------- touch controls ---------- */
+  #touch{position:absolute;inset:0;z-index:25;pointer-events:none}
+  #touch > *{pointer-events:auto}
+  #stick{position:absolute;left:calc(16px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));
+    width:126px;height:126px;border-radius:50%;border:1px solid rgba(255,255,255,.16);
+    background:radial-gradient(circle,rgba(255,255,255,.07),rgba(255,255,255,.02) 70%,transparent 72%);touch-action:none}
+  #stick .knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(200,189,166,.16));
+    border:1px solid rgba(255,255,255,.3);transition:transform .04s linear}
+  #stick .ring{position:absolute;inset:22px;border-radius:50%;border:1px dashed rgba(25,211,197,.22)}
+  .tbtn{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:9px;letter-spacing:.1em;color:#d8d2c6;text-transform:uppercase;border:1px solid rgba(255,255,255,.2);
+    background:rgba(18,22,28,.55);backdrop-filter:blur(3px);touch-action:none}
+  .tbtn.small{width:52px;height:52px}
+  .tbtn.fire{width:104px;height:104px;right:calc(14px + env(safe-area-inset-right));
+    bottom:calc(24px + env(safe-area-inset-bottom));font-size:12px;letter-spacing:.14em;color:#1a0e04;font-weight:700;
+    background:radial-gradient(circle at 40% 32%,#ffb066,#ff7a1a 60%,#d95f0d);border-color:#ffc08a;
+    box-shadow:0 10px 30px rgba(255,122,26,.3)}
+  .tbtn.fire:active{transform:scale(.96)}
+  .tbtn.fire.off{filter:grayscale(.85) brightness(.6);color:#e8e4dc}
+  .tbtn.jump{right:calc(126px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom))}
+  .tbtn.dash{right:calc(30px + env(safe-area-inset-right));bottom:calc(140px + env(safe-area-inset-bottom))}
+  .tbtn.target{right:calc(96px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom))}
+  .tbtn.trans{right:calc(160px + env(safe-area-inset-right));bottom:calc(74px + env(safe-area-inset-bottom));
+    border-color:rgba(25,211,197,.45);color:var(--teal)}
+  .tbtn.trans.busy{opacity:.45}
+  .tbtn.on{background:rgba(25,211,197,.2);border-color:var(--teal)}
+  .tbtn .sub{display:block;font-size:7.5px;letter-spacing:.08em;opacity:.6;margin-top:2px}
+  #pausebtn{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));
+    width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(12,15,20,.5);
+    color:#a9a296;font-size:11px;display:flex;align-items:center;justify-content:center;pointer-events:auto;z-index:26}
+
+  /* ---------- end panel ---------- */
+  #end{position:absolute;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:18px;
+    background:rgba(5,7,10,.86)}
+  #end .sheet{text-align:center}
+  #end .verdict{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--teal)}
+  #end .verdict.fail{color:#ff6b5a}
+  #end h1{margin:8px 0 4px;font-size:22px;letter-spacing:.14em;color:var(--sand);text-transform:uppercase;font-weight:700}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 6px;text-align:left}
+  .stat{border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:9px 10px;background:rgba(255,255,255,.03)}
+  .stat span{display:block;font-size:8.5px;letter-spacing:.18em;color:#7d776d;text-transform:uppercase}
+  .stat b{display:block;margin-top:4px;font-size:16px;color:#f2eee6;font-weight:600}
+  #err{position:absolute;left:0;right:0;bottom:0;z-index:99;background:#2a0d0a;color:#ffb4a8;font-size:10px;
+    padding:8px 10px;white-space:pre-wrap;max-height:40vh;overflow:auto;display:none}
+  @media (max-height:560px){ .tbtn.small{width:46px;height:46px} .tbtn.fire{width:92px;height:92px} }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="menu">
+    <div class="brand">PATROL <span>ZERO</span></div>
+    <div class="brand-sub" data-i18n="brand.sub">Marsa 2061</div>
+    <div class="unit" data-i18n="brand.unit">Unit 9-9 · Iron Division</div>
+    <div class="menu-card">
+      <div class="mission-tag"><span data-i18n="mission.chapter">Chapter 01 — Legitimacy</span><b>M01</b></div>
+      <div class="mission-name" data-i18n="mission.name">Cold Start</div>
+      <div class="mission-goal" data-i18n="mission.goal">Get to the Old Town market. Learn to walk, transform, and shoot.</div>
+      <button class="btn primary" id="startbtn" data-i18n="menu.start">Start patrol</button>
+      <div class="row">
+        <button class="btn" id="settingsbtn" data-i18n="menu.settings">Settings</button>
+        <button class="btn" id="howbtn" data-i18n="menu.controls">Controls</button>
+      </div>
+      <div class="langbar">
+        <button data-lang="en" class="on">EN</button>
+        <button data-lang="ar">AR</button>
+      </div>
+      <div class="hintline" data-i18n="menu.hint">Tap to start. Sound on. Best with headphones.</div>
+    </div>
+  </div>
+
+  <div id="settings" class="hidden">
+    <div class="sheet">
+      <h2 data-i18n="settings.title">Settings</h2>
+      <div class="field">
+        <label data-i18n="settings.language">Language</label>
+        <div class="seg" id="langseg">
+          <button data-lang="en" class="on">EN</button><button data-lang="ar">AR</button>
+        </div>
+      </div>
+      <div class="field">
+        <label data-i18n="settings.graphics">Graphics</label>
+        <div class="seg" id="gfxseg">
+          <button data-gfx="low" data-i18n="settings.low">Low</button>
+          <button data-gfx="medium" class="on" data-i18n="settings.medium">Medium</button>
+          <button data-gfx="high" data-i18n="settings.high">High</button>
+        </div>
+      </div>
+      <div class="field">
+        <label data-i18n="settings.sound">Sound</label>
+        <div class="seg" id="sndseg">
+          <button data-snd="on" class="on" data-i18n="settings.on">On</button>
+          <button data-snd="off" data-i18n="settings.off">Off</button>
+        </div>
+      </div>
+      <div class="field">
+        <label data-i18n="settings.sens">Camera speed</label>
+        <input type="range" id="sens" min="0.4" max="2" step="0.1" value="1" />
+      </div>
+      <button class="btn primary" id="settingsclose" data-i18n="settings.done">Done</button>
+      <div class="fine" data-i18n="settings.fine">UI language can be switched any time without restarting. Touch controls stay in the same place in both languages.</div>
+    </div>
+  </div>
+
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="vitals">
+        <div class="unitline"><span class="dot"></span><span data-i18n="hud.unit">Unit 9-9 · Patrol</span></div>
+        <div class="bar armor"><i id="armorfill"></i></div>
+        <div class="barlabel"><span data-i18n="hud.armor">Armor</span><span id="armornum">100</span></div>
+        <div class="bar shield slim"><i id="shieldfill"></i></div>
+        <div class="barlabel"><span data-i18n="hud.shield">Shield</span><span id="shieldnum">60</span></div>
+      </div>
+      <div class="objective">
+        <div class="obj-kicker" id="objkicker" data-i18n="hud.objective">Objective</div>
+        <div class="obj-text" id="objtext">—</div>
+      </div>
+    </div>
+    <div class="reticle" id="reticle"><b></b></div>
+    <div class="ammo"><b id="ammonum">240</b> <span data-i18n="hud.ammo">rounds</span>
+      <div class="heat" id="heatwrap"><i id="heatfill"></i></div>
+    </div>
+    <div id="toast"></div>
+    <div id="fps"></div>
+    <div class="dmg" id="dmgflash"></div>
+  </div>
+
+  <div id="touch" class="hidden">
+    <div id="stick"><div class="ring"></div><div class="knob" id="knob"></div></div>
+    <div class="tbtn fire" data-act="fire" data-i18n="btn.fire">Fire</div>
+    <div class="tbtn small jump" data-act="jump" data-i18n="btn.jump">Jump</div>
+    <div class="tbtn small dash" data-act="dash" data-i18n="btn.dash">Dash</div>
+    <div class="tbtn small target" data-act="target" data-i18n="btn.target">Target</div>
+    <div class="tbtn small trans" data-act="transform" id="transbtn">Mode<span class="sub" data-i18n="btn.transform">Mech</span></div>
+  </div>
+
+  <div id="end" class="hidden">
+    <div class="sheet">
+      <div class="verdict" id="verdict">Mission complete</div>
+      <h1 id="endtitle">Cold Start</h1>
+      <div class="stats">
+        <div class="stat"><span data-i18n="stat.time">Time</span><b id="sttime">0:00</b></div>
+        <div class="stat"><span data-i18n="stat.kills">Drones down</span><b id="stkills">0</b></div>
+        <div class="stat"><span data-i18n="stat.armor">Armor left</span><b id="starmor">100</b></div>
+        <div class="stat"><span data-i18n="stat.beacons">Beacons</span><b id="stbeacons">0/2</b></div>
+      </div>
+      <button class="btn primary" id="againbtn" data-i18n="end.again">Run it again</button>
+      <button class="btn" id="menubtn" data-i18n="end.menu">Back to menu</button>
+    </div>
+  </div>
+
+  <div id="pausebtn" class="hidden">II</div>
+  <div id="err"></div>
+</div>
+<!--BUNDLE-->
+</body>
+</html>
