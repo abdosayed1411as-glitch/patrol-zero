@@ -92,13 +92,15 @@ export class Player {
     this.torso.add(box(1.5, 0.1, 0.1, mat(ORANGE), 0, -0.35, -1.16));
 
     // shoulder pauldrons — the heavy silhouette from the design
+    this.wings = new THREE.Group();
+    this.torso.add(this.wings);
     for (const side of [-1, 1]) {
       const p = box(0.9, 0.42, 1.35, bodyMat, side * 1.28, 0.62, 0);
       p.rotation.z = side * -0.22;
-      this.torso.add(p);
+      this.wings.add(p);
       const stripe = box(0.94, 0.1, 0.3, orangeMat, side * 1.3, 0.78, 0.42);
       stripe.rotation.z = side * -0.22;
-      this.torso.add(stripe);
+      this.wings.add(stripe);
     }
     // hip block
     this.torso.add(box(1.4, 0.5, 1.1, darkMat, 0, -0.85, 0));
@@ -261,6 +263,12 @@ export class Player {
     this.car.visible = carIn > 0.01;
     this.car.scale.setScalar(0.6 + 0.4 * easeInOut(carIn));
     this.car.position.y = lerp(-0.35, 0, easeInOut(carIn));
+    const tuck = Math.max(0, Math.min(1, (p - 0.45) / 0.4));
+    this.wings.scale.setScalar(1 - tuck);
+    this.wings.visible = tuck < 0.98;
+    this.shieldArm.scale.setScalar(1 - tuck);
+    this.shieldArm.visible = tuck < 0.98;
+    this.cannon.scale.setScalar(1 - tuck * 0.9);
     this.torso.visible = p < 0.9;
     this.mech.visible = p < 0.9;
     this.lampL.material.opacity = 1;

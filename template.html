@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>PATROL ZERO</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23121419'/%3E%3Crect x='6' y='13' width='20' height='6' fill='%2319d3c5'/%3E%3Crect x='6' y='22' width='20' height='3' fill='%23ff7a1a'/%3E%3C/svg%3E" />
 <style>
   :root{
     --sand:#c8bda6; --sand-dim:#8d8574; --orange:#ff7a1a; --orange-soft:#ffa04a;
@@ -84,8 +85,8 @@
   .bar.shield i{background:linear-gradient(90deg,#0f8f88,#19d3c5)}
   .bar.slim{height:4px}
   .barlabel{display:flex;justify-content:space-between;font-size:8.5px;letter-spacing:.16em;color:#7d776d;margin-top:4px}
-  .objective{max-width:58vw;text-align:right;font-size:10px;letter-spacing:.06em;color:#ddd7cb;line-height:1.4;
-    padding-right:2px;margin-top:34px}
+  .objective{position:absolute;left:0;right:0;top:calc(72px + env(safe-area-inset-top));text-align:center;
+    font-size:10px;letter-spacing:.1em;color:#ddd7cb;line-height:1.4;padding:0 18px}
   .objective .obj-kicker{font-size:8.5px;letter-spacing:.24em;color:var(--orange-soft);text-transform:uppercase}
   .objective .obj-text{margin-top:3px}
   .objective .obj-count{color:var(--teal)}
@@ -225,10 +226,10 @@
         <div class="bar shield slim"><i id="shieldfill"></i></div>
         <div class="barlabel"><span data-i18n="hud.shield">Shield</span><span id="shieldnum">60</span></div>
       </div>
-      <div class="objective">
-        <div class="obj-kicker" id="objkicker" data-i18n="hud.objective">Objective</div>
-        <div class="obj-text" id="objtext">—</div>
-      </div>
+    </div>
+    <div class="objective">
+      <div class="obj-kicker" id="objkicker" data-i18n="hud.objective">Objective</div>
+      <div class="obj-text" id="objtext">—</div>
     </div>
     <div class="reticle" id="reticle"><b></b></div>
     <div class="ammo"><b id="ammonum">240</b> <span data-i18n="hud.ammo">rounds</span>
